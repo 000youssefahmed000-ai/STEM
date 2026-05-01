@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>STEM Goal Schedule</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: "Segoe UI", Tahoma, "Arabic Typesetting", "Traditional Arabic", Arial, sans-serif;
+      background: #f1f5f9;
+      min-height: 100vh;
+    }
+    #app { max-width: 640px; margin: 0 auto; }
+    .header {
+      background: linear-gradient(135deg, #000000 0%, #800020 100%);
+      color: white; padding: 25px 16px 20px;
+      border-radius: 0 0 28px 28px; text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .header h1 { 
+      font-family: 'Dancing Script', cursive; 
+      font-size: 32px; 
+      margin-bottom: 5px;
+      letter-spacing: 1px;
+    }
+    .header p { margin: 6px 0 0; font-size: 14px; opacity: 0.9; font-weight: 600; }
+    .progress-wrap { margin: 15px auto 4px; max-width: 340px; }
+    .progress-labels {
+      display: flex; justify-content: space-between;
+      font-size: 12px; opacity: 0.9; margin-bottom: 6px; font-weight: 600;
+    }
+    .progress-track { background: rgba(255,255,255,0.2); border-radius: 99px; height: 10px; overflow: hidden; }
+    .progress-bar   { background: #10b981; border-radius: 99px; height: 100%; width: 0%; transition: width 0.5s ease; }
+    .days-list { padding: 16px 16px 80px; }
+    .day-card {
+      background: white; border-radius: 20px; padding: 16px;
+      margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      border: 1px solid #e2e8f0; transition: all 0.3s;
+    }
+    .day-card.done { background: #f0fdf4; border-color: #86efac; opacity: 0.9; }
+    .day-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .day-title  { display: flex; align-items: center; gap: 8px; }
+    .day-title span { font-weight: 800; font-size: 16px; color: #1e293b; }
+    .day-badge  { background: #f1f5f9; color: #475569; border-radius: 20px; padding: 4px 12px; font-size: 12px; font-weight: 700; }
+    .day-badge.done { background: #10b981; color: white; }
+    .lesson-row {
+      display: flex; align-items: center; gap: 12px;
+      border-radius: 12px; padding: 12px; margin-bottom: 8px;
+      border-right: 4px solid; cursor: pointer;
+      transition: all 0.2s; user-select: none;
+    }
+    .lesson-row.done { background: rgba(16, 185, 129, 0.1) !important; border-color: #10b981 !important; }
+    .lesson-check {
+      width: 24px; height: 24px; border-radius: 6px;
+      border: 2px solid; background: white;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: all 0.2s;
+      font-size: 14px; font-weight: bold;
+    }
+    .lesson-check.done { background: #10b981; border-color: #10b981; color: white; }
+    .lesson-info { flex-grow: 1; }
+    .lesson-subject { font-size: 11px; font-weight: 800; text-transform: uppercase; margin-bottom: 2px; }
+    .lesson-text { font-size: 14px; color: #334155; font-weight: 500; }
+    .lesson-text.done { text-decoration: line-through; color: #64748b; }
+    .footer-note { text-align: center; padding: 20px; font-size: 14px; color: #64748b; font-weight: 600; }
+  </style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const SUBJECTS = {
+  science: { name: "العلوم", emoji: "🔬", color: "#2563eb", bg: "#eff6ff" },
+  english: { name: "الإنجليزي", emoji: "🌐", color: "#7c3aed", bg: "#f5f3ff" },
+  review_group: { name: "المراجعة", emoji: "", color: "#475569", bg: "#f8fafc" }
+};
+const group1Items = [
+  { subj: 'review_group',  text: "الوحدة الأولى جغرافيا" },
+  { subj: 'review_group',  text: "النحو - الجزء الأول" },
+  { subj: 'review_group',  text: "الوحدة الأولى جبر" },
+  { subj: 'review_group',  text: "الوحدة الثانية جغرافيا" },
+  { subj: 'review_group',  text: "النحو - الجزء الثاني" },
+  { subj: 'review_group',  text: "الوحدة الثانية جبر" },
+  { subj: 'review_group',  text: "الوحدة الأولى تاريخ" },
+  { subj: 'review_group',  text: "القراءة والنصوص - الجزء الأول" },
+  { subj: 'review_group',  text: "الوحدة الأولى هندسة" },
+  { subj: 'review_group',  text: "الوحدة الثانية تاريخ" },
+  { subj: 'review_group',  text: "القراءة والنصوص - الجزء الثاني" },
+  { subj: 'review_group',  text: "الوحدة الثانية هندسة (أول 5 دروس)" },
+  { subj: 'review_group',  text: "إحصاء + آخر درسين هندسة" }
+];
+const scienceLessons = [
+  "التفاعلات الكيميائية", "سرعة التفاعلات الكيميائية", "الخصائص الفيزيائية للتيار الكهربي",
+  "التيار الكهربي والأعمدة الكهربائية", "النشاط الإشعاعي والطاقة النووية",
+  "المبادئ الأساسية للوراثة", "التنظيم الهرموني في الإنسان"
+];
+const englishItems = [
+  "Lesson 1 Unit 4", "Lesson 2 Unit 4", "Lesson 3 Unit 4",
+  "Lesson 1 Unit 5", "Lesson 2 Unit 5", "Lesson 3 Unit 5",
+  "Lesson 1 Unit 6", "Lesson 2 Unit 6", "Lesson 3 Unit 6",
+  "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5", "Chapter 6"
+];
+function buildSchedule() {
+  const schedule = [];
+  const startDate = new Date(2026, 4, 2); 
+  for (let i = 0; i < 14; i++) {
+    const dayDate = new Date(startDate);
+    dayDate.setDate(startDate.getDate() + i);
+    const dayLessons = [];
+    if (i < 13) dayLessons.push(group1Items[i]);
+    const sciText = i < 7 ? `مذاكرة: ${scienceLessons[i]}` : `حل وتدريبات: ${scienceLessons[i-7]}`;
+    dayLessons.push({ subj: 'science', text: sciText });
+    dayLessons.push({ subj: 'english', text: englishItems[i] });
+    schedule.push({ dayNum: i + 1, date: dayDate, lessons: dayLessons });
+  }
+  return schedule;
+}
+const SCHEDULE = buildSchedule();
+const STORAGE_KEY = "youssef_stem_final_code";
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+const AR_DAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const AR_MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const fmtDate = d => `${AR_DAYS[d.getDay()]} ${d.getDate()} ${AR_MONTHS[d.getMonth()]}`;
+function render() {
+  const totalDays = SCHEDULE.length;
+  const completedDays = SCHEDULE.filter(day => day.lessons.every((_, i) => state[`${day.dayNum}-${i}`])).length;
+  const pct = ((completedDays / totalDays) * 100).toFixed(0);
+  const daysHTML = SCHEDULE.map(day => {
+    const isDayDone = day.lessons.every((_, i) => state[`${day.dayNum}-${i}`]);
+    const lessonsHTML = day.lessons.map((lesson, i) => {
+      const s = SUBJECTS[lesson.subj];
+      const isDone = !!state[`${day.dayNum}-${i}`];
+      return `<div class="lesson-row ${isDone ? 'done' : ''}" style="border-color: ${s.color}; background: ${s.bg};" onclick="toggleLesson(${day.dayNum}, ${i})">
+          <div class="lesson-check ${isDone ? 'done' : ''}" style="border-color: ${s.color}">${isDone ? '✓' : ''}</div>
+          <div class="lesson-info">
+            <div class="lesson-subject" style="color: ${s.color}">${s.emoji} ${s.name}</div>
+            <div class="lesson-text ${isDone ? 'done' : ''}">${lesson.text}</div>
+          </div>
+        </div>`;
+    }).join("");
+    return `<div class="day-card ${isDayDone ? 'done' : ''}">
+        <div class="day-header"><div class="day-title"><span>${fmtDate(day.date)}</span></div><span class="day-badge ${isDayDone ? 'done' : ''}">اليوم ${day.dayNum}</span></div>
+        <div class="lessons-container">${lessonsHTML}</div>
+      </div>`;
+  }).join("");
+  document.getElementById("app").innerHTML = `
+    <div class="header">
+      <h1>The Path to STEM</h1>
+      <p>خطة العبور نحو مدرسة المتفوقين 🚀</p>
+      <div class="progress-wrap"><div class="progress-labels"><span>إنجاز الأيام</span><span>${completedDays} من ${totalDays}</span></div><div class="progress-track"><div class="progress-bar" style="width: ${pct}%"></div></div></div>
+    </div>
+    <div class="days-list">${daysHTML}<div class="footer-note">كل درس تنهيه اليوم يقربك خطوة من STEM! 💪</div></div>`;
+}
+window.toggleLesson = (dayNum, lessonIdx) => { const key = `${dayNum}-${lessonIdx}`; state[key] = !state[key]; saveState(); render(); };
+render();
+</script>
+</body>
+</html>
